@@ -23,8 +23,10 @@ Requires: pip install pyyaml psutil   (mlagents is already in your venv)
 
 import argparse
 import csv
+import json
 import os
 import platform
+import random
 import re
 import subprocess
 import sys
@@ -67,6 +69,28 @@ def read_config_features(config_path):
         "hidden_units": net.get("hidden_units", ""),
         "num_layers": net.get("num_layers", ""),
     }
+
+
+def read_final_lesson(run_id, config_path, results_dir="results"):
+    """final curriculum lesson + its parameter value """
+    out = {"final_lesson": "", "final_param_value": ""}
+    with open(config_path, "r") as f:
+        params = (yaml.safe_load(f) or {}).get("environment_parameters") or {}
+    if not params:
+        return out
+    name, settings = next(iter(params.items()))          # sorter: num_tiles
+    if not (isinstance(settings, dict) and "curriculum" in settings):
+        out["final_param_value"] = settings              
+        return out
+    status = os.path.join(results_dir, run_id, "run_logs", "training_status.json")
+    try:
+        with open(status, "r") as f:
+            lesson = json.load(f)[name]["lesson_num"]
+    except (OSError, KeyError, ValueError):
+        return out                                       
+    out["final_lesson"] = lesson
+    out["final_param_value"] = settings["curriculum"][lesson].get("value", "")
+    return out
 
 
 # ---------------------------------------------------------------- hardware info
@@ -164,12 +188,13 @@ def run_training(cmd):
 
 # ---------------------------------------------------------------- csv
 COLUMNS = [
-    "run_id", "timestamp", "game",
+    "run_id", "timestamp", "game", "seed",
     "trainer_type", "max_steps", "learning_rate", "batch_size", "buffer_size",
     "hidden_units", "num_layers",
     "os", "cpu_model", "cpu_cores_physical", "cpu_cores_logical", "cpu_freq_mhz",
     "ram_total_gb",
     "wall_time_seconds", "peak_ram_mb", "final_mean_reward", "final_step",
+    "final_lesson", "final_param_value",
     "return_code",
 ]
 
@@ -195,6 +220,8 @@ def main():
     ap.add_argument("--env", default=None, help="Path to a built Unity environment executable.")
     ap.add_argument("--game", default=None, help="Game/task name (defaults to the config's behavior name).")
     ap.add_argument("--csv", default="training_data.csv", help="CSV file to append to.")
+    ap.add_argument("--seed", type=int, default=None,
+                    help="Random seed (default: picked randomly in 0-9999 and logged).")
     ap.add_argument("--extra", nargs=argparse.REMAINDER, default=[],
                     help="Anything after --extra is passed straight to mlagents-learn.")
     args = ap.parse_args()
@@ -203,7 +230,12 @@ def main():
     hardware = read_hardware()
     game = args.game or features["behavior_name"]
 
-    cmd = ["mlagents-learn", args.config, "--run-id", args.run_id, "--force"]
+    # ML-Agents picks a random seed in 0-9999 when none is given but never reports it,
+    # so we pick it here (same range) and pass it in, which lets us log it.
+    seed = args.seed if args.seed is not None else random.randint(0, 9999)
+
+    cmd = ["mlagents-learn", args.config, "--run-id", args.run_id, "--force",
+           "--seed", str(seed)]
     if args.env:
         cmd += ["--env", args.env]
     if args.extra:
@@ -217,6 +249,8 @@ def main():
     row.update(features)
     row.update(hardware)
     row.update(result)
+    row["seed"] = seed
+    row.update(read_final_lesson(args.run_id, args.config))
     # behavior_name is captured as 'game'; drop the duplicate key
     row.pop("behavior_name", None)
 
