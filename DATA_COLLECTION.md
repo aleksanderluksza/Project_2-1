@@ -15,6 +15,12 @@ Research Questions 1, 2 and 3 can all read from the same pool.
    python -c "import torch, numpy, onnx; print(torch.__version__, numpy.__version__, onnx.__version__)"
    ```
    You should see: 2.2.2 ... 1.23.5 ... 1.12.0
+
+   If you do not, run the command below inside the virtual environment and try again.
+   ```
+   pip install torch==2.2.2 numpy==1.23.5 onnx==1.12.0
+   ```
+   
 3. Copy `run_and_log.py` and `batch_runs.py` into your ml-agents folder.
 4. Install two helper packages: `pip install pyyaml psutil`
 5. Turn OFF sleep on your machine (Settings > System > Power). If the PC sleeps
@@ -49,9 +55,20 @@ and leave FoodCollector (heavy, ~1-2h) for last or overnight.
 Everyone running all four games on their own machine is what gives us the same games
 across different hardware, which is exactly what the model needs.
 
-## Collect data (the actual runs)
+## Collect data
 
-With the virtual environment active, in the ml-agents folder, run the batch script.
+### Collecting data on windows 
+
+On windows to collect data you can use run-all.bat which should be placed in the core directory of the project (above ml-agents).
+To use the bat file you first need to provide it with the path to your virtual enviorment, and the path to the `batch_runs.py` file.
+Example command:
+```
+run-all.bat virtual ml-agents/batch_runs.py
+```
+The program runs data gathering for all 4 games, although it requires their build files to be in directories named `3dball`, `foodcollector`, `pyramids` and `sorter`, and for them to be placed in the ml-agents/builds/*.
+
+### Collecting data manually
+If you are not on windows (or the file doesn't work for you), with the virtual environment active, in the ml-agents folder, run the batch script.
 It runs several trainings back to back at different step counts and logs each one:
 
 ```
@@ -98,6 +115,6 @@ Do NOT overwrite someone else's file.
 - [ ] Environment set up, versions correct (2.2.2 / 1.23.5 / 1.12.0)
 - [ ] Scripts copied in, `pyyaml` and `psutil` installed
 - [ ] Sleep disabled
-- [ ] Game built into `builds/<Game>/`
+- [ ] Game built into `ml-agents/builds/<Game>/`
 - [ ] Ran the batch, `training_data.csv` has your rows
 - [ ] Renamed and shared your CSV
