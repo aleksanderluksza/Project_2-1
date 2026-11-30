@@ -35,3 +35,6 @@ Sorter_batch_003,2026-11-26T02:45:51,Sorter,ppo,250000,0.0003,512,40960,128,2,Wi
 Sorter_batch_004,2026-11-26T02:54:35,Sorter,ppo,250000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,522.4,1134.6,-1.097,250000,0
 Sorter_batch_005,2026-11-26T03:11:52,Sorter,ppo,500000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,1034.7,1140.2,-1.000,500000,0
 Sorter_batch_006,2026-11-26T03:29:08,Sorter,ppo,500000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,1033.1,1143.6,-1.103,500000,0
+Sorter_batch_001,2026-11-30T18:14:57,Sorter,7174,ppo,2500000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,6525.5,1177.8,4.385,2500000,9,20.0,0
+Sorter_batch_002,2026-11-30T20:10:53,Sorter,1141,ppo,2500000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,6953.3,1156.4,1.473,2500000,9,20.0,0
+Sorter_batch_003,2026-11-30T22:07:11,Sorter,5969,ppo,2500000,0.0003,512,40960,128,2,Windows 10,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",10,16,2400.0,31.7,6976.2,1157.0,4.372,2500000,9,20.0,0
