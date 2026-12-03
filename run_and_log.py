@@ -200,12 +200,26 @@ COLUMNS = [
 
 
 def append_row(csv_path, row):
-    new_file = not os.path.exists(csv_path)
-    with open(csv_path, "a", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS)
-        if new_file:
-            w.writeheader()
-        w.writerow({k: row.get(k, "") for k in COLUMNS})
+    try:
+        rows = {k: row.get(k, "") for k in COLUMNS}
+    except Exception as e:
+        print(f"ERROR: Invalid row data: {e}. Row not logged.")
+        return
+    try:
+        new_file = not os.path.exists(csv_path)
+        with open(csv_path, "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNS)
+            if new_file:
+                w.writeheader()
+            w.writerow({k: row.get(k, "") for k in COLUMNS})
+    except OSError:
+        print(f"ERROR: Could not write to {csv_path}. Writing to training_data.csv instead.")
+        new_file = not os.path.exists("training_data.csv")
+        with open("training_data.csv", "a", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNS)
+            if new_file:
+                w.writeheader()
+            w.writerow({k: row.get(k, "") for k in COLUMNS})
 
 
 # ---------------------------------------------------------------- main
