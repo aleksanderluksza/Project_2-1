@@ -201,6 +201,10 @@ COLUMNS = [
 
 def append_row(csv_path, row):
     try:
+        if row is None or not isinstance(row, dict):
+            raise ValueError("Row must be a non-empty dictionary.")
+        elif row == {}:
+            raise ValueError("Row dictionary is empty.")
         rows = {k: row.get(k, "") for k in COLUMNS}
     except Exception as e:
         print(f"ERROR: Invalid row data: {e}. Row not logged.")
