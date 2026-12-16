@@ -1,0 +1,4 @@
+builds/*
+training_data.csv
+.venv/
+venv/
